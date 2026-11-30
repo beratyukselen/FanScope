@@ -1,18 +1,25 @@
 import FanScopeKit
 import SwiftUI
+import WidgetKit
 
 struct MarketListView: View {
     @State private var viewModel: MarketListViewModel
+    @State private var navigationPath: [FanToken] = []
+    @Binding var pendingDeepLinkSymbol: String?
     private let container: AppContainer
     @Environment(\.scenePhase) private var scenePhase
 
-    init(container: AppContainer) {
+    init(
+        container: AppContainer,
+        pendingDeepLinkSymbol: Binding<String?> = .constant(nil)
+    ) {
         self.container = container
+        self._pendingDeepLinkSymbol = pendingDeepLinkSymbol
         self._viewModel = State(initialValue: container.makeMarketListViewModel())
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationPath) {
             LoadStateView(
                 state: viewModel.state,
                 emptyTitle: "markets.empty.title",
@@ -50,6 +57,13 @@ struct MarketListView: View {
                 if case .idle = viewModel.state {
                     await viewModel.load()
                 }
+                resolvePendingDeepLink()
+            }
+            .onChange(of: pendingDeepLinkSymbol) { _, _ in
+                resolvePendingDeepLink()
+            }
+            .onChange(of: viewModel.allTokens.count) { _, _ in
+                resolvePendingDeepLink()
             }
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
@@ -60,6 +74,15 @@ struct MarketListView: View {
                 }
             }
         }
+    }
+
+    private func resolvePendingDeepLink() {
+        guard let targetSymbol = pendingDeepLinkSymbol?.uppercased(),
+              let matched = viewModel.allTokens.first(where: { $0.definition.symbol.uppercased() == targetSymbol }) else {
+            return
+        }
+        navigationPath = [matched]
+        pendingDeepLinkSymbol = nil
     }
 
     private var marketListContent: some View {
@@ -111,6 +134,7 @@ struct MarketListView: View {
         .refreshable {
             HapticFeedback.lightImpact()
             await viewModel.load(forceRefresh: true)
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
