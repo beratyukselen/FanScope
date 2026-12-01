@@ -23,17 +23,12 @@ struct FanTokenEntity: AppEntity, Hashable, Sendable {
         self.name = definition.name
     }
 
-    static var defaultFirst: FanTokenEntity {
-        entity(for: "FB")
-    }
-
-    static var defaultSecond: FanTokenEntity {
-        entity(for: "GAL")
-    }
-
-    static var defaultThird: FanTokenEntity {
-        entity(for: "BJK")
-    }
+    static var defaultFirst: FanTokenEntity { entity(for: "FB") }
+    static var defaultSecond: FanTokenEntity { entity(for: "GAL") }
+    static var defaultThird: FanTokenEntity { entity(for: "BJK") }
+    static var defaultFourth: FanTokenEntity { entity(for: "TRA") }
+    static var defaultFifth: FanTokenEntity { entity(for: "GOZ") }
+    static var defaultSixth: FanTokenEntity { entity(for: "CHZ") }
 
     private static func entity(for symbol: String) -> FanTokenEntity {
         if let def = TokenCatalog.token(forSymbol: symbol) {
@@ -75,15 +70,19 @@ struct FanTokenEntityQuery: EntityStringQuery, Sendable {
 
 struct SingleTokenWidgetIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Select Fan Token"
-    static let description = IntentDescription("Choose which Paribu fan token to display live on your Home or Lock Screen.")
+    static let description = IntentDescription(
+        "Choose which Paribu fan token to display live on your Home or Lock Screen."
+    )
 
     @Parameter(title: "Fan Token", default: FanTokenEntity.defaultFirst)
     var token: FanTokenEntity
 }
 
-struct MultiTokenWidgetIntent: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "Configure Fan Token Board"
-    static let description = IntentDescription("Choose up to three primary fan tokens for the live ticker board.")
+struct MediumBoardWidgetIntent: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Configure 3-Token Strip"
+    static let description = IntentDescription(
+        "Choose 3 Paribu fan tokens for the medium Home Screen widget."
+    )
 
     @Parameter(title: "Token 1", default: FanTokenEntity.defaultFirst)
     var firstToken: FanTokenEntity
@@ -93,4 +92,29 @@ struct MultiTokenWidgetIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Token 3", default: FanTokenEntity.defaultThird)
     var thirdToken: FanTokenEntity
+}
+
+struct LargeBoardWidgetIntent: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Configure 6-Token Board"
+    static let description = IntentDescription(
+        "Choose all 6 Paribu fan tokens for the large Home Screen board."
+    )
+
+    @Parameter(title: "Token 1", default: FanTokenEntity.defaultFirst)
+    var firstToken: FanTokenEntity
+
+    @Parameter(title: "Token 2", default: FanTokenEntity.defaultSecond)
+    var secondToken: FanTokenEntity
+
+    @Parameter(title: "Token 3", default: FanTokenEntity.defaultThird)
+    var thirdToken: FanTokenEntity
+
+    @Parameter(title: "Token 4", default: FanTokenEntity.defaultFourth)
+    var fourthToken: FanTokenEntity
+
+    @Parameter(title: "Token 5", default: FanTokenEntity.defaultFifth)
+    var fifthToken: FanTokenEntity
+
+    @Parameter(title: "Token 6", default: FanTokenEntity.defaultSixth)
+    var sixthToken: FanTokenEntity
 }

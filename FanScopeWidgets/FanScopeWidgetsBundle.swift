@@ -18,20 +18,37 @@ struct FanScopeSingleTokenWidget: Widget {
     }
 }
 
-struct FanScopeBoardWidget: Widget {
-    let kind: String = "FanScopeBoardWidget"
+struct FanScopeMediumBoardWidget: Widget {
+    let kind: String = "FanScopeMediumBoardWidget"
 
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
             kind: kind,
-            intent: MultiTokenWidgetIntent.self,
-            provider: MultiTokenTimelineProvider()
+            intent: MediumBoardWidgetIntent.self,
+            provider: MediumBoardTimelineProvider()
         ) { entry in
             MultiTokenBoardWidgetView(entry: entry)
         }
-        .configurationDisplayName("Fan Token Board")
-        .description("Track 3 or 6 live Paribu fan token TRY markets right on your Home Screen.")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .configurationDisplayName("Fan Token Strip (3)")
+        .description("Choose 3 live Paribu fan tokens for your Home Screen.")
+        .supportedFamilies([.systemMedium])
+    }
+}
+
+struct FanScopeLargeBoardWidget: Widget {
+    let kind: String = "FanScopeLargeBoardWidget"
+
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(
+            kind: kind,
+            intent: LargeBoardWidgetIntent.self,
+            provider: LargeBoardTimelineProvider()
+        ) { entry in
+            MultiTokenBoardWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Fan Token Board (6)")
+        .description("Choose all 6 live Paribu fan tokens for your Home Screen.")
+        .supportedFamilies([.systemLarge])
     }
 }
 
@@ -39,6 +56,7 @@ struct FanScopeBoardWidget: Widget {
 struct FanScopeWidgetsBundle: WidgetBundle {
     var body: some Widget {
         FanScopeSingleTokenWidget()
-        FanScopeBoardWidget()
+        FanScopeMediumBoardWidget()
+        FanScopeLargeBoardWidget()
     }
 }
